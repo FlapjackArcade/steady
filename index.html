@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Steady</title>
+<meta name="description" content="A calm daily tracker that lives only on your phone.">
+<meta name="theme-color" content="#5d8a73">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Steady">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="th-sage">
+<div id="app">
+  <button class="shelf-tab" id="shelfTab" aria-label="Look and sound"><i></i></button>
+  <header class="top">
+    <div class="hello-wrap">
+      <div class="hello" id="hello">Steady</div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <button class="jar-btn" id="jarBtn" aria-label="Money kept">
+      <span class="jb-ico">🫙</span><span class="jb-n" id="jarN">$0</span>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="view active" id="view-today"><div id="todayBody"></div></section>
+    <section class="view" id="view-trends"><div id="trendsBody"></div></section>
+    <section class="view" id="view-wins"><div id="winsBody"></div></section>
+    <section class="view" id="view-more"><div id="moreBody"></div></section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="today" class="on"><span class="ti">🌊</span><span>Today</span></button>
+    <button data-view="trends"><span class="ti">📈</span><span>Trends</span></button>
+    <button data-view="wins"><span class="ti">🏅</span><span>Wins</span></button>
+    <button data-view="more"><span class="ti">⚙️</span><span>More</span></button>
+  </nav>
+</div>
+
+<div id="sheetWrap" class="sheet-wrap" aria-hidden="true">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<div id="shelf" class="shelf hidden" aria-hidden="true">
+  <div class="shelf-bg" id="shelfBg"></div>
+  <div class="shelf-panel" id="shelfPanel" role="dialog" aria-label="Look and sound"></div>
+</div>
+
+<div id="setup" class="setup hidden"></div>
+<div id="lock" class="lock hidden"></div>
+<div id="badgePop" class="badge-pop"></div>
+<div id="fx" class="fx"></div>
+<canvas id="confetti" class="confetti"></canvas>
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

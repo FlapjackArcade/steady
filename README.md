@@ -9,6 +9,7 @@ A calm, private phone app for keeping an eye on nicotine, THC and caffeine, sett
 - **Wins:** streaks, a money jar, a 28-day calendar and badges.
 - **Ride out a craving:** a short breathing exercise and a 3-minute timer.
 - **Trends:** daily bars against your goal for the last 14 or 30 days.
+- **Summary for Flapjack Core (1.1.0-core.2):** More > Summary for Flapjack Core copies or saves a small summary for Morning Prep's Companion: each goal as Habit 1, Habit 2 and so on (never which habit it is), whether today is on track so far, and streak days. No amounts, logs, times, money or notes. Making it changes nothing in Steady.
 
 ## Private by design
 
@@ -27,4 +28,5 @@ Back up under More > Back up, and restore the file the same way. Backups are pla
 - `index.html`, `app.css`, `app.js`: the whole app, no build step and no libraries.
 - `sw.js`: offline cache.
 - `manifest.webmanifest`, `icons/`: home screen name and icon.
+- `tests/core-summary.js`: checks the Flapjack Core summary (`node tests/core-summary.js . [path to Core app/health.js]` with jsdom installed).
 - `tests/test1.js`: a jsdom smoke test (`node tests/test1.js .` with jsdom and fake-indexeddb installed).

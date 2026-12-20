@@ -2,7 +2,7 @@
    Everything lives only on this phone. Nothing is sent anywhere. */
 (() => {
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0-core.2';
 const STORE_KEY = 'steady-state';
 const DB_NAME = 'steady-app';
 
@@ -1041,6 +1041,9 @@ function renderMore() {
       <label class="set"><span>📂</span><b>Restore from a backup file</b><input type="file" id="restoreIn" accept=".json,application/json" hidden></label>
       <button type="button" class="set" data-a="update"><span>🔄</span><b>Check for updates</b><i>${VERSION}</i></button>
     </div>
+    <div class="setlist">
+      <button type="button" class="set" data-a="core"><span>🧭</span><b>Summary for Flapjack Core</b><i>Goals and streaks only</i></button>
+    </div>
     <div class="setlist"><button type="button" class="set danger" data-a="erase"><span>🧹</span><b>Erase everything</b></button></div>
     <p class="small muted center">Steady ${VERSION}. Your logs stay on this phone. Nothing is sent anywhere.</p>`;
 }
@@ -1058,6 +1061,7 @@ $('#view-more').addEventListener('click', e => {
   else if (a === 'backup') exportBackup();
   else if (a === 'update') checkUpdate();
   else if (a === 'erase') eraseSheet();
+  else if (a === 'core') coreSheet();
 });
 $('#view-more').addEventListener('change', e => { if (e.target.id === 'restoreIn' && e.target.files[0]) readBackup(e.target.files[0]); });
 function trackSheet() {
@@ -1161,6 +1165,46 @@ function eraseSheet() {
   const sh = openSheet(`<h2>Erase everything?</h2><p>This clears your logs, goals, wins and settings on this phone. Save a backup file first if you might want it back.</p>
     <button type="button" class="btn red" data-a="go">Erase everything</button><button type="button" class="btn ghost" data-a="close">Keep it</button>`);
   sh.onclick = async e => { if (e.target.closest('[data-a="go"]')) { S = blank(); await saveNow(); await closeSheet(); applyLook(); renderAll(); showSetup(); } };
+}
+
+/* ---------------- summary for Flapjack Core (1.1.0-core.2) ----------------
+   A small, read-only summary that Morning Prep's Companion can show. It holds, for each
+   tracked goal, a neutral slot name (Habit 1, Habit 2...), whether today is on track so far,
+   and streaks. Which habit each slot is stays in Steady: the summary never names what is
+   being cut. No amounts, logs, times, drinks, money, notes or settings. Building it changes
+   nothing. (1.1.0-core.2, Dec 19: goal names and ids removed from the summary.) */
+const CORE_KIND = 'flapjack-health-summary';
+function coreSummary() {
+  const t = today(), L = limits(), u = dayUse(t);
+  const goals = onKeys().map((k, i) => {
+    const quit = S.goals[k].mode === 'quit';
+    const s = quit ? freeStreak(k) : streak(k), best = Math.max(s, bestStreak(k, quit));
+    return {id:'habit' + 'abcdef'[i], label:'Habit ' + (i + 1), mode:quit ? 'break' : 'cut', today:(quit ? zeroDay(k, u) : underGoal(k, u, L)) ? 'on' : 'over', streak:s, best};
+  });
+  return {kind:CORE_KIND, v:1, app:'steady', appVersion:VERSION, exportedAt:new Date().toISOString(), day:t, goals};
+}
+const coreText = () => JSON.stringify(coreSummary());
+function coreSheet() {
+  const x = coreSummary(), on = x.goals.filter(g => g.today === 'on').length;
+  const sh = openSheet(`<h2>🧭 Summary for Flapjack Core</h2>
+    <p class="muted">Morning Prep can show how today's goals are going next to your plan. This copies a small summary you paste into Morning Prep (Companion, then Sources), or saves it as a file.</p>
+    <div class="card pad core-prev"><b>${x.goals.length ? `${on} of ${plural(x.goals.length, 'goal')} on track today` : 'Nothing tracked yet'}</b>
+      ${x.goals.map(g => `<small>${esc(g.label)} · ${g.today === 'on' ? 'on track' : 'over today'} · ${plural(g.streak, 'day')} in a row</small>`).join('')}</div>
+    <p class="small muted">Morning Prep sees only Habit 1, Habit 2 and so on, on track or over, and streak days. It never sees which habit is which, amounts, logs, times, money or notes. Nothing is sent anywhere.</p>
+    <button type="button" class="btn" data-a="ccopy">Copy summary</button>
+    <button type="button" class="btn ghost" data-a="csave">Save as a file</button>`);
+  sh.onclick = async e => {
+    if (e.target.closest('[data-a="ccopy"]')) {
+      const t = coreText();
+      try { await navigator.clipboard.writeText(t); toast('Summary copied. Paste it in Morning Prep 📋'); sfx('chime'); }
+      catch (err) { const s2 = openSheet(`<h2>Copy this</h2><p class="muted">Press and hold the text to copy it.</p><textarea class="core-ta" readonly>${esc(t)}</textarea>`); const ta = $('.core-ta', s2); ta.focus(); ta.select(); }
+    } else if (e.target.closest('[data-a="csave"]')) {
+      const blob = new Blob([coreText()], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `steady-core-summary-${dayStr(Date.now())}.json`;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('Summary file saved');
+    }
+  };
 }
 
 /* ---------------- passcode ---------------- */
@@ -1334,5 +1378,5 @@ let hiddenAt = 0;
 
 // tiny hook for tests
 window.__steady = {get S() { return S; }, set S(v) { S = v; }, normalize, dayUse, limits, underGoal, setTank, newTank, addBowl, addDrink, removeLog, savedTotal, savedOn, streak, freeStreak,
-  cafNow, cafUnder, evaluate, easeGoals, finishSetup, renderAll, setView, commitTank, award, markSeen, today, dayOf, addDays, suggestGoals, hashPin, VERSION};
+  cafNow, cafUnder, evaluate, easeGoals, finishSetup, renderAll, setView, commitTank, award, markSeen, today, dayOf, addDays, suggestGoals, hashPin, coreSummary, VERSION};
 })();

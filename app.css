@@ -376,3 +376,7 @@ body.night .tact{background:rgba(0,0,0,.1)}
 body.calm *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 body.calm .br-c{transition-duration:4s!important}
 @media (prefers-reduced-motion:reduce){.tk-liq i,.bub,.urge>span:first-child,.su-art,.es-art{animation:none}}
+
+/* 1.1.0-core.1 summary for Flapjack Core */
+.core-prev{display:grid;gap:4px;margin:10px 0}.core-prev small{color:var(--muted)}
+.core-ta{width:100%;min-height:120px;font:12px/1.4 ui-monospace,monospace;border-radius:12px;padding:10px;border:1px solid rgba(0,0,0,.15);background:var(--card);color:var(--fg)}
